@@ -24,8 +24,7 @@ O código fica em `src/voxlingua/`, dividido em três etapas: coleta, pré-proce
 | `src/voxlingua/models/phoneme_distinction.py` | `PhonemeDistinctionAnalyzer`: `analyze_minimal_pairs` e `detect_phonemes` devolvem dicionários vazios. |
 | `src/voxlingua/__init__.py` e os `__init__.py` das pastas | Docstrings; o principal define a versão `0.1.0`. O de `data_collection` exporta as três classes de captura. |
 | `src/voxlingua/data_collection/README.md` | Só o título. |
-| `requirements.txt` | Lista 11 bibliotecas (librosa, scikit-learn, opencv-python, mediapipe e outras). Dessas, o código só importa `numpy`, e não o usa. |
-| `GITHUB_ISSUE.md` e `ISSUE_phoneme_distinction.md` | Rascunhos do texto da issue #2. |
+| `requirements.txt` | Só `numpy`, a única biblioteca externa que o código importa (em `audio_capture.py`). O código não a usa. |
 
 ## O que não foi implementado
 
