@@ -1,210 +1,49 @@
-# Documentação Linguística Acelerada com Machine Learning
+# VoxLingua
 
-Este projeto implementa um pipeline completo para acelerar a documentação de línguas usando técnicas de machine learning. O sistema é capaz de analisar arquivos de áudio para identificar padrões sonoros, estruturas linguísticas e produzir uma documentação inicial automática, que pode servir como ponto de partida para linguistas.
+Documentação linguística acelerada com machine learning.
 
-## 🎯 Principais Recursos
+O objetivo é acelerar a documentação de línguas pouco registradas. A partir de gravações de fala (áudio e vídeo dos lábios), o sistema geraria uma documentação inicial, com padrões sonoros, possíveis fonemas e estruturas da língua, como ponto de partida para linguistas. O resultado automático não substitui linguistas nem falantes, que precisam validá-lo.
 
-- Processamento automático de áudio multimodal
-- Detecção de padrões sonoros (possíveis fonemas) via clustering não supervisionado
-- Descoberta de estruturas linguísticas (palavras, morfologia, sintaxe)
-- Geração de relatórios detalhados para análise
-- Visualizações para facilitar a interpretação dos resultados
+## Estado atual
 
-## 🚀 Começando
+O repositório é um esqueleto escrito em março de 2025. As classes e os métodos existem, mas não fazem o trabalho que o nome diz: quase todos só imprimem uma mensagem e devolvem um valor vazio. Não há modelo, dado, teste nem pacote instalável.
 
-### Pré-requisitos
+Em dezembro de 2026, o rumo passou a ser uma medição aberta de tradução automática do português para línguas indígenas do Brasil.
 
-- Python 3.8+ 
-- Conhecimentos básicos de linguística e processamento de áudio
-- Arquivos de áudio de línguas que deseja documentar
+## O que existe
 
-### Instalação
+O código fica em `src/voxlingua/`, dividido em três etapas: coleta, pré-processamento e modelos.
 
-1. Clone este repositório:
-```bash
-git clone https://github.com/samuelpjacobsen/VoxLingua.git
-cd VoxLingua_repo
-```
+| Arquivo | O que faz hoje |
+|---|---|
+| `src/voxlingua/data_collection/audio_capture.py` | `AudioCapture`: `start_recording` e `stop_recording` só imprimem uma mensagem. Não grava áudio. |
+| `src/voxlingua/data_collection/visual_capture.py` | `VisualCapture`: `start_capture` e `stop_capture` só imprimem uma mensagem. Não abre a câmera. |
+| `src/voxlingua/data_collection/multimodal_sync.py` | `MultimodalCapture`: cria um id de sessão e chama as duas classes acima. |
+| `src/voxlingua/preprocessing/audio_processing.py` | `AudioProcessor`: `load_audio` devolve `None` no lugar do áudio; `normalize_audio` devolve o áudio sem mudança. |
+| `src/voxlingua/models/phoneme_clustering.py` | `PhonemeClusterer`: `segment_audio` devolve listas vazias; `fit` só guarda o número de clusters. |
+| `src/voxlingua/models/phoneme_distinction.py` | `PhonemeDistinctionAnalyzer`: `analyze_minimal_pairs` e `detect_phonemes` devolvem dicionários vazios. |
+| `src/voxlingua/__init__.py` e os `__init__.py` das pastas | Docstrings; o principal define a versão `0.1.0`. O de `data_collection` exporta as três classes de captura. |
+| `src/voxlingua/data_collection/README.md` | Só o título. |
+| `requirements.txt` | Lista 11 bibliotecas (librosa, scikit-learn, opencv-python, mediapipe e outras). Dessas, o código só importa `numpy`, e não o usa. |
+| `GITHUB_ISSUE.md` e `ISSUE_phoneme_distinction.md` | Rascunhos do texto da issue #2. |
 
-2. Instale o pacote em modo de desenvolvimento:
-```bash
-pip install -e .
-```
+## O que não foi implementado
 
-3. Ou execute o script de configuração para instalar as dependências:
-```bash
-python setup.py install
-```
+- Nenhuma das funções faz o que o nome diz: gravar áudio e vídeo, carregar e normalizar áudio, segmentar, agrupar sons, analisar pares mínimos.
+- Não há modelo treinado, conjunto de dados, notebook nem teste.
+- Não há pacote instalável: sem `setup.py` nem `pyproject.toml`, o `pip install -e .` falha. Também não há linha de comando nem script.
 
-4. Prepare seus dados de áudio em um diretório específico.
+## Fone e fonema
 
-## 📊 Como Usar
+A [issue #2](https://github.com/samuelpjacobsen/VoxLingua/issues/2) registra a ideia central da parte de modelos. Fones são todos os sons pronunciados numa língua. Fonemas são os sons que, quando trocados, mudam o sentido de uma palavra: /p/ e /b/ são fonemas distintos em português porque "pata" e "bata" são palavras diferentes. Sons diferentes que não mudam o sentido são alofones.
 
-### Processamento Básico de Áudio
+Por isso, decidir o que é fonema exige comparar pares mínimos e saber o significado de cada palavra, não só o áudio. O método `detect_phonemes` de `PhonemeDistinctionAnalyzer` já recebe os significados como parâmetro, mas ainda não faz a análise.
 
-```python
-from voxlingua.audio.processor import AudioDocProcessor
+## Referências
 
-# Inicializar o processador
-processor = AudioDocProcessor()
+- Stephen Beale (2012). [Documenting Endangered Languages with Linguist's Assistant](https://hdl.handle.net/10125/4500). *Language Documentation & Conservation* 6: 104–134.
+- Alexei Baevski, Alexis Conneau e Michael Auli (2020). [Wav2vec 2.0: Learning the structure of speech from raw audio](https://ai.meta.com/blog/wav2vec-20-learning-the-structure-of-speech-from-raw-audio/). Blog da Meta AI.
 
-# Analisar um arquivo de áudio
-audio_path = "caminho/para/seu/audio.wav"
-analysis = processor.analyze_segment(audio_path)
+## Licença
 
-# Visualizar características
-processor.visualize_features(analysis['features'])
-
-# Ver transcrição automática (se o modelo reconhecer a língua)
-print(analysis['transcription'])
-```
-
-### Descoberta de Padrões Sonoros
-
-```python
-from voxlingua.discovery.sound_patterns import SoundPatternDiscovery
-
-# Inicializar a descoberta de padrões
-discovery = SoundPatternDiscovery()
-
-# Analisar um arquivo de áudio
-audio_path = "caminho/para/seu/audio.wav"
-results = discovery.analyze_sound_patterns(audio_path, n_clusters=8)
-
-# Processar um diretório inteiro
-audio_dir = "caminho/para/diretorio"
-results_df, segments = discovery.process_directory(audio_dir, 
-                                                output_csv="resultados_clusters.csv")
-```
-
-### Análise de Estruturas Linguísticas
-
-```python
-from voxlingua.discovery.language_structures import LanguageStructureDiscovery
-
-# Inicializar a descoberta de estruturas
-discovery = LanguageStructureDiscovery()
-
-# Processar um diretório de áudios
-audio_dir = "caminho/para/diretorio"
-results = discovery.process_directory(audio_dir, 
-                                    output_json="estruturas_linguisticas.json")
-
-# Visualizar os resultados
-discovery.visualize_language_patterns(results)
-```
-
-### Pipeline Completo
-
-Para executar o pipeline completo de documentação em um diretório de áudios:
-
-```bash
-# Usando o script de linha de comando
-voxlingua-pipeline --audio_dir caminho/para/diretorio --output_dir resultados
-
-# Ou usando o script na pasta scripts
-python scripts/process_audio.py --audio_dir caminho/para/diretorio --output_dir resultados
-```
-
-## 📝 Pipeline de Trabalho Recomendado
-
-1. **Definição de Objetivos**: Comece delimitando exatamente o que deseja documentar (fonética, morfologia, sintaxe, etc.).
-
-2. **Coleta de Dados**: Reúna arquivos de áudio da língua-alvo. Recomenda-se gravações em diferentes contextos, falantes e situações.
-
-3. **Processamento Inicial**: Execute o pipeline em modo de teste com uma amostra pequena para verificar a qualidade dos resultados.
-
-4. **Ajuste de Parâmetros**: Modifique os parâmetros (como número de clusters para fonemas) com base nos resultados iniciais.
-
-5. **Processamento Completo**: Execute o pipeline completo em todos os dados e analise os resultados.
-
-6. **Validação com Especialistas**: Trabalhe com linguistas para validar e refinar os resultados.
-
-7. **Documentação Final**: Combine os insights automáticos com o conhecimento especialista para produzir a documentação.
-
-## 🔍 Módulos Principais
-
-### `voxlingua.audio.processor`
-
-Contém a classe `AudioDocProcessor` para processamento básico de áudio, incluindo:
-- Carregamento e normalização de áudio
-- Extração de características (MFCC, pitch, energia)
-- Transcrição automática (para línguas já modeladas)
-- Visualização de características
-
-### `voxlingua.discovery.sound_patterns`
-
-Contém a classe `SoundPatternDiscovery` para descoberta de padrões sonoros:
-- Segmentação automática de áudio
-- Extração de características por segmento
-- Agrupamento de segmentos semelhantes (potenciais fonemas)
-- Visualização dos clusters
-
-### `voxlingua.discovery.language_structures`
-
-Contém a classe `LanguageStructureDiscovery` para análise de estruturas linguísticas:
-- Descoberta de limites de palavras
-- Análise de padrões sintáticos
-- Descoberta de morfologia (prefixos, sufixos)
-- Construção de redes de co-ocorrência de palavras
-
-### `voxlingua.pipeline.documentation`
-
-Pipeline completo que integra todos os módulos anteriores:
-- Processamento de diretórios de áudio
-- Geração de relatórios detalhados
-- Visualizações para auxiliar na análise
-- Exportação de resultados em formatos úteis
-
-## 📈 Temas de Machine Learning Utilizados
-
-1. **Aprendizado Não Supervisionado**
-   - Algoritmos de clustering (K-means, DBSCAN)
-   - Redução de dimensionalidade (PCA, t-SNE)
-   - Detecção de padrões sem rótulos prévios
-
-2. **Processamento de Linguagem Natural**
-   - Análise de n-gramas para descoberta de palavras
-   - Modelagem de co-ocorrência
-   - Análise morfológica estatística
-
-3. **Processamento de Áudio**
-   - Extração de características acústicas (MFCC, F0)
-   - Segmentação automática baseada em onsets
-   - Reconhecimento automático de fala (wav2vec2)
-
-4. **Transfer Learning**
-   - Uso de modelos pré-treinados para iniciar a análise
-   - Adaptação para novas línguas com dados limitados
-
-5. **Redes e Grafos**
-   - Modelagem de relações entre unidades linguísticas
-   - Análise de comunidades em redes de palavras
-
-## 🛣️ Próximos Passos
-
-- Implementar visualizações interativas para análise mais detalhada
-- Adicionar suporte para análise multimodal (vídeo + áudio)
-- Integrar feedback de especialistas no pipeline
-- Desenvolver modelos adaptativos que melhorem com o tempo
-- Criar interface web para facilitar o uso por linguistas
-
-## 📚 Referências e Recursos Adicionais
-
-- [Documenting Endangered Languages with Linguist's Assistant](https://www.sil.org/resources/publications/entry/7874)
-- [Low-Resource Speech Recognition](https://arxiv.org/abs/2008.13649)
-- [Unsupervised Word Segmentation](https://aclanthology.org/P10-1040/)
-- [Facebook AI wav2vec 2.0](https://ai.facebook.com/blog/wav2vec-20-learning-the-structure-of-speech-from-raw-audio/)
-- [Curso de Documentação Linguística (SOAS University of London)](https://www.soas.ac.uk/linguistics/research/research-clusters/documentation-and-description-of-endangered-languages/)
-
-## 🤝 Contribuições
-
-Contribuições são bem-vindas! Sinta-se à vontade para abrir issues ou pull requests.
-
-## 📄 Licença
-
-Este projeto está licenciado sob a licença MIT - veja o arquivo LICENSE para detalhes.
-
----
-
-Este projeto visa acelerar o processo de documentação linguística, mas não substitui o conhecimento especializado. Os resultados automáticos devem sempre ser validados por linguistas e falantes nativos das línguas documentadas.
+MIT. Veja o arquivo [LICENSE](LICENSE).
